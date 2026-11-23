@@ -2,7 +2,7 @@
 // On ne tape qu'un prénom et un code à 4 chiffres : l'adresse et le mot de passe Firebase en sont tirés
 // (Firebase exige 6 caractères au moins). Une fois connecté, le téléphone le reste (jeton renouvelé tout seul).
 // Famille (Michèle, Damien, Hélène) : comptes réservés, code de la famille.
-// Invités (étape « Jouer au bridge ») : compte créé à la première connexion avec leur prénom.
+// Invités (salon) : comptes créés par Damien (👤 Mon profil → Créer un joueur) ; à la connexion, prénom choisi dans la liste + mot de passe.
 
 const AUTH = (() => {
   'use strict';
@@ -37,22 +37,28 @@ const AUTH = (() => {
     try {
       await auth.signInWithEmailAndPassword(email, pwd);
     } catch (e) {
-      // Invité qui vient pour la première fois : on crée son compte. La famille, elle, ne crée jamais de compte ici.
-      const unknown = ['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(e.code);
-      if (!unknown || isFamily(name)) throw e;
-      if (code !== FIRST_CODE) throw e;                                  // un invité ne crée son compte qu'avec 0000
-      try { await auth.createUserWithEmailAndPassword(email, pwd); } catch (e2) {
-        if (e2.code === 'auth/email-already-in-use') { const t = new Error('prénom pris'); t.code = 'raimon/name-taken'; throw t; }
-        throw e2;
-      }
+      throw e;                                                           // plus de création de compte ici (23/11/2026)
     }
     if (auth.currentUser.displayName !== name) await auth.currentUser.updateProfile({ displayName: name }).catch(() => {});
     return auth.currentUser;
   }
+  // Création d'un compte invité par Damien, sans le déconnecter : on passe par une 2e instance Firebase
+  const WORDS = ['Trefle', 'Carreau', 'Coeur', 'Pique', 'Atout', 'Chelem', 'Manche', 'Impasse', 'Contre', 'Levee', 'Mort', 'Partie'];
+  const randomPassword = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return WORDS[a[0] % WORDS.length] + '-' + String(1000 + (a[1] % 9000)); };
+  async function createGuest(name) {
+    const pwd = randomPassword();
+    const sec = firebase.apps.find(a => a.name === 'creation') || firebase.initializeApp(fb.options, 'creation');
+    try {
+      const cred = await sec.auth().createUserWithEmailAndPassword(emailOf(name), pwdOf(pwd));
+      await cred.user.updateProfile({ displayName: name }).catch(() => {});
+      return { name, pwd, uid: cred.user.uid };
+    } finally { await sec.auth().signOut().catch(() => {}); }
+  }
   const errorText = e => ({
-    'auth/invalid-credential': 'Code incorrect.',
-    'auth/invalid-login-credentials': 'Code incorrect.',
-    'auth/wrong-password': 'Code incorrect.',
+    'auth/invalid-credential': 'Mot de passe incorrect.',
+    'auth/invalid-login-credentials': 'Mot de passe incorrect.',
+    'auth/wrong-password': 'Mot de passe incorrect.',
+    'auth/email-already-in-use': 'Ce prénom a déjà un compte.',
     'auth/user-not-found': 'Compte introuvable.',
     'auth/too-many-requests': 'Trop d’essais : réessaie dans quelques minutes.',
     'auth/network-request-failed': 'Pas de connexion internet.',
@@ -70,7 +76,7 @@ const AUTH = (() => {
   }
 
   return {
-    ready, signIn, errorText, authFetch, isFamily, FAMILY, FIRST_CODE, reserved, changePassword,
+    ready, signIn, errorText, authFetch, isFamily, FAMILY, FIRST_CODE, reserved, changePassword, createGuest, slug,
     signOut: () => auth.signOut(),
     user: () => auth.currentUser,
     name: () => (auth.currentUser && auth.currentUser.displayName) || '',

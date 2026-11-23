@@ -537,6 +537,7 @@
   .pmsg { font-size: 14px; margin: 6px 0 0; min-height: 1px; } .pmsg.ok { color: #1f8a4c; } .pmsg.ko { color: #c0392b; }
   .pset { display: block; margin: 8px 0; } .pset input[type=range] { width: 100%; } .pset.chk { display: flex; gap: 10px; align-items: flex-start; } .pset.chk input { width: 22px; height: 22px; flex: 0 0 auto; }
   .pdemo { display: flex; gap: 6px; justify-content: center; padding: 8px; background: #1f5f3c; border-radius: 10px; }
+  .newmsg { width: 100%; box-sizing: border-box; font-size: 14px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin: 6px 0; }
   .tuto { padding-left: 20px; margin: 6px 0; } .tuto li { margin: 4px 0; }
   .seatsbtn.voxfab { bottom: calc(84px + env(safe-area-inset-bottom) * .25); } .seatsbtn.voxfab.on { background: #1f8a4c; } .seatsbtn.voxfab.on.muted { background: #8a1f1f; }
   .voxbar .seatsbtn.voxfab.off { left: auto; position: fixed; left: 150px; }
@@ -562,33 +563,33 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="questions.js?v=202611210023"></script>
-<script src="fiche.js?v=202611210023"></script>
-<script src="deals.js?v=202611210023"></script>
-<script src="deals-duo.js?v=202611210023"></script>
-<script src="dds.js?v=202611210023"></script>
-<script src="jeu.js?v=202611210023"></script>
-<script src="adeux.js?v=202611210023"></script>
+<script src="questions.js?v=202611231053"></script>
+<script src="fiche.js?v=202611231053"></script>
+<script src="deals.js?v=202611231053"></script>
+<script src="deals-duo.js?v=202611231053"></script>
+<script src="dds.js?v=202611231053"></script>
+<script src="jeu.js?v=202611231053"></script>
+<script src="adeux.js?v=202611231053"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="nosleep-media.js?v=202611210023"></script>
+<script src="nosleep-media.js?v=202611231053"></script>
 <script>addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; });</script>
-<script src="auth.js?v=202611210023"></script>
-<script src="ffb-01.js?v=202611210023"></script>
-<script src="ffb-02.js?v=202611210023"></script>
-<script src="robot.js?v=202611210023"></script>
-<script src="bidder.js?v=202611210023"></script>
-<script src="player.js?v=202611210023"></script>
+<script src="auth.js?v=202611231053"></script>
+<script src="ffb-01.js?v=202611231053"></script>
+<script src="ffb-02.js?v=202611231053"></script>
+<script src="robot.js?v=202611231053"></script>
+<script src="bidder.js?v=202611231053"></script>
+<script src="player.js?v=202611231053"></script>
 <script type="module">
   // Solveur double mort DDS (WebAssembly, vendor/bridge-dds, Apache-2.0) : les robots de défense simulent les mains cachées.
   import("./vendor/bridge-dds/dds-api.js?v=1").then(async ({ loadDds, Dds }) => { window.RaimonDDSW = new Dds(await loadDds()); }).catch(() => { /* pas de WebAssembly : règles classiques */ });
 </script>
-<script src="news.js?v=202611210023"></script>
-<script src="profil.js?v=202611210023"></script>
-<script src="voix.js?v=202611210023"></script>
-<script src="coach.js?v=202611210023"></script>
-<script src="salon.js?v=202611210023"></script>
+<script src="news.js?v=202611231053"></script>
+<script src="profil.js?v=202611231053"></script>
+<script src="voix.js?v=202611231053"></script>
+<script src="coach.js?v=202611231053"></script>
+<script src="salon.js?v=202611231053"></script>
 <script>
 (() => {
   'use strict';
@@ -701,28 +702,35 @@
     app.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => askCode(b.dataset.who)));
     on('guest', guestLogin);
   }
-  // ───── Invités : prénom + 0000 la première fois, puis un mot de passe personnel (8 caractères au moins)
+  // ───── Invités : prénom choisi dans la liste (annuaire/invites, lisible sans connexion) + mot de passe donné par Damien
   const inputCss = 'font-size:20px;text-align:center;width:100%;max-width:280px;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--line, #ccc);margin:4px auto;display:block';
   function guestLogin() {
     app.innerHTML = `
       <div class="hero"><div class="logo">♠<span class="red">♥</span><span class="red">♦</span>♣</div>
-        <h1>Salon de bridge</h1><p>Première fois ? Ton prénom et le code <b>0000</b>.</p></div>
+        <h1>Salon de bridge</h1><p>Choisis ton prénom et tape ton mot de passe.</p></div>
       <form id="gform" class="center">
-        <input id="gname" placeholder="Prénom" autocomplete="username" maxlength="24" style="${inputCss}">
-        <input id="gcode" type="password" placeholder="Code ou mot de passe" autocomplete="current-password" maxlength="40" style="${inputCss}">
+        <select id="gname" autocomplete="username" style="${inputCss}"><option value="">Chargement des prénoms…</option></select>
+        ${/[?&]test=1\b/.test(location.search) ? `<input id="gfree" placeholder="(test) autre prénom" maxlength="24" style="${inputCss}">` : ''}
+        <input id="gcode" type="password" placeholder="Mot de passe" autocomplete="current-password" maxlength="40" style="${inputCss}">
         <p id="gerr" class="center" style="color:#c0392b;min-height:20px;font-size:14px"></p>
         <button class="btn primary center" type="submit">Entrer</button>
       </form>
+      <p class="center muted" style="font-size:14px;max-width:320px;margin:14px auto 6px">Pour créer un nouvel utilisateur, contacte <b>Damien</b> en passant par <b>Martine</b> ou <b>Nicole</b>.</p>
       <p class="center"><button class="link" data-act="back">← Retour</button></p>`;
     on('back', () => go(whoAmI));
-    const err = document.getElementById('gerr');
-    document.getElementById('gname').focus();
+    const err = document.getElementById('gerr'), sel = document.getElementById('gname');
+    let last = ''; try { last = localStorage.getItem('raimon-invite') || ''; } catch (e) { /* stockage indisponible */ }
+    firebase.firestore().collection('annuaire').doc('invites').get().then(d => {
+      const noms = ((d.exists && d.data().noms) || []).slice().sort((a, b) => a.localeCompare(b, 'fr'));
+      sel.innerHTML = '<option value="">— Choisis ton prénom —</option>' + noms.map(n => `<option ${n === last ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    }).catch(() => { sel.innerHTML = '<option value="">Liste indisponible (pas de connexion ?)</option>'; });
     document.getElementById('gform').addEventListener('submit', async ev => {
       ev.preventDefault();
-      const name = document.getElementById('gname').value.trim().replace(/\s+/g, ' '), code = document.getElementById('gcode').value;
-      if (name.length < 2) { err.textContent = 'Indique ton prénom.'; return; }
-      if (AUTH.reserved(name)) { err.textContent = 'Ce prénom est réservé : ajoute l’initiale de ton nom, par exemple « ' + name + ' D ».'; return; }
-      if (!code) { err.textContent = 'Indique ton code.'; return; }
+      const free = document.getElementById('gfree'), name = ((free && free.value.trim()) || sel.value).replace(/\s+/g, ' '), code = document.getElementById('gcode').value;
+      if (name.length < 2) { err.textContent = 'Choisis ton prénom dans la liste.'; return; }
+      if (AUTH.reserved(name)) { err.textContent = 'Ce prénom est celui d’un membre de la famille.'; return; }
+      if (!code) { err.textContent = 'Indique ton mot de passe.'; return; }
+      try { localStorage.setItem('raimon-invite', name); } catch (e) { /* stockage indisponible */ }
       err.textContent = 'Connexion…';
       try { await AUTH.signIn(name, code); } catch (e) { err.textContent = AUTH.errorText(e); return; }
       if (code === AUTH.FIRST_CODE) { try { localStorage.setItem('raimon-mdp-todo', '1'); } catch (e) { /* stockage indisponible */ } newPassword(name); }

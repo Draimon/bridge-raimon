@@ -3,6 +3,12 @@
 // pour : 'tous' (famille et invités), 'famille' (Michèle, Damien, Hélène) ou 'invites'.
 const NEWS = [
   {
+    id: '2026-11-23-connexion-liste', date: '23/11/2026', pour: 'tous',
+    titre: '🔐 Connexion au salon : choisissez votre prénom',
+    texte: `<p>Pour entrer au salon, choisissez maintenant votre prénom <b>dans la liste</b>, puis tapez votre mot de passe.</p>
+      <p>Un nouveau joueur ? Demandez à <b>Martine</b> ou <b>Nicole</b> de transmettre son prénom à Damien : il crée le compte et vous envoie un message avec tout ce qu’il faut.</p>`,
+  },
+  {
     id: '2026-11-21-prof-fautes-signaux', date: '21/11/2026', pour: 'tous',
     titre: '🔁 Le prof : vos fautes à rejouer, et vos signaux',
     texte: `<ul><li><b>🔁 Mes fautes à rejouer</b> (onglet 🎓 Prof) : les positions de <b>vos propres donnes</b> où vous avez joué une carte qui coûtait une levée, alors que la bonne se trouvait sans voir les mains. Vous rejouez la position ; réussie, elle sort de la liste.</li>

@@ -108,6 +108,10 @@ function createProfil(h) {
         <label class="pset chk"><input type="checkbox" data-c4 ${s.c4 ? 'checked' : ''}><span><b>4 couleurs</b> : ♦ orange et ♣ vert, pour ne plus les confondre avec ♥ et ♠</span></label>
         <div class="pdemo">${['♠', '♥', '♦', '♣'].map((x, i) => (typeof cardHtml === 'function' ? cardHtml(i, ['A', 'R', 'D', 'V'][i], 'md') : '')).join('')}</div></div>
 
+      ${h.isBoss && h.isBoss() ? `<div class="card" id="pnew"><h3>➕ Créer un joueur</h3>
+        <p class="muted" style="font-size:13px;margin:0 0 6px">Donne juste son prénom : le compte est créé avec un mot de passe au hasard, et le message à lui envoyer est prêt à copier.</p>
+        <div class="prow"><input data-newname maxlength="24" placeholder="Prénom (ex. Paul, ou Paul D)"><button class="btn primary" data-create>Créer</button></div>
+        <p class="pmsg" data-m="nw"></p><div data-newmsg></div></div>` : ''}
       <div class="card"><h3>📲 Icône sur le bureau</h3>${inst.html}
         ${inst.prompt ? '<button class="btn primary center" data-install>⤓ Créer l’icône ♠♥♦♣</button>' : ''}<p class="pmsg" data-m="in"></p></div>
       </div>`;
@@ -142,7 +146,48 @@ function createProfil(h) {
       ev.prompt(); let r = null; try { r = await ev.userChoice; } catch (e) { r = null; }
       window.__bip = null; open(); msg('in', r && r.outcome === 'accepted' ? '✅ L’icône est créée.' : 'Installation annulée.', !!(r && r.outcome === 'accepted'));
     });
+    const cb = $('[data-create]'); if (cb) cb.addEventListener('click', async () => {
+      const name = $('[data-newname]').value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) return msg('nw', 'Indique un prénom.');
+      if (h.reserved(name)) return msg('nw', 'Ce prénom est celui d’un membre de la famille : ajoute une initiale (ex. « ' + name + ' D »).');
+      cb.disabled = true; msg('nw', 'Création du compte…', true);
+      try {
+        const ref = db.collection('annuaire').doc('invites'), d = await ref.get(), noms = (d.exists && d.data().noms) || [];
+        if (noms.some(n => h.slug(n) === h.slug(name))) throw Object.assign(new Error('déjà'), { code: 'auth/email-already-in-use' });
+        const u = await h.createGuest(name);
+        await ref.set({ noms: firebase.firestore.FieldValue.arrayUnion(name) }, { merge: true });
+        const txt = welcomeText(u.name, u.pwd);
+        msg('nw', '✅ Compte « ' + name + ' » créé. Copie le message et envoie-le-lui :', true);
+        $('[data-newmsg]').innerHTML = `<textarea class="newmsg" rows="14" readonly>${esc(txt)}</textarea><button class="btn primary center" data-copy>📋 Copier le message</button>`;
+        $('[data-newname]').value = '';
+        $('[data-copy]').addEventListener('click', async () => {
+          const ta = $('.newmsg'); let ok = false;
+          try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+          $('[data-copy]').textContent = ok ? '✅ Copié !' : 'Sélectionne le texte et copie-le';
+        });
+      } catch (e) { msg('nw', h.errorText(e)); }
+      cb.disabled = false;
+    });
     if (section) { const el = pane.querySelector('#' + section); if (el) el.scrollIntoView(); }
+  }
+  // Le message de bienvenue d'un nouveau joueur
+  function welcomeText(name, pwd) {
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    return `Bonjour ${name} ! 🂡
+
+Voici ton accès au salon de bridge « Système Raimon » :
+👉 ${url}
+
+1. Touche « 🃏 Je viens jouer au salon de bridge »
+2. Choisis ton prénom : ${name}
+3. Mot de passe : ${pwd}
+
+Quelques astuces :
+• Ta pastille en haut à droite du salon ouvre ton profil : change ton mot de passe, mets une photo, et crée l’icône ♠♥♦♣ sur ton téléphone ou ton bureau (« 📲 Icône sur le bureau ») pour revenir en un clic.
+• Dans « Affichage », tu peux agrandir la table et les cartes.
+• À la table, « 🎙️ Vocal » permet de se parler (un casque évite l’écho).
+
+Bon jeu ! Damien`;
   }
   applySettings();
   return { ensure, avatar, myName, open, close, settings, applySettings, setOnChange: f => { onChange = f; }, prof };

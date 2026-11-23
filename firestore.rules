@@ -101,6 +101,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if famille() && request.resource.data.keys().hasOnly(['v', 't']);
     }
+    // Annuaire des invités du salon (23/11/2026) : la liste des prénoms est lue avant la connexion ; seul Damien l'écrit
+    match /annuaire/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == 'damien@systeme-raimon.app';
+    }
     // Résultats : ajout seulement
     match /resultats/{res} {
       allow read, create: if connecte();

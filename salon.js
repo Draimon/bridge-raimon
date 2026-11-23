@@ -7,7 +7,7 @@ function createSalon(env) {
   'use strict';
   const { app, topbar, on, fmt, esc, bidCard, home, getPlayer, isGuest } = env;
   const db = firebase.firestore();
-  const PROF = createProfil({ db, me: () => (firebase.auth().currentUser || {}).uid, esc, getPlayer, isGuest, reserved: AUTH.reserved, isFamilyName: AUTH.isFamily, changePassword: AUTH.changePassword, errorText: AUTH.errorText, refit: () => { try { fitSoon(); } catch (e) { /* pas encore prêt */ } }, onRename: () => heartbeat() });
+  const PROF = createProfil({ db, me: () => (firebase.auth().currentUser || {}).uid, esc, getPlayer, isGuest, reserved: AUTH.reserved, isFamilyName: AUTH.isFamily, changePassword: AUTH.changePassword, errorText: AUTH.errorText, createGuest: AUTH.createGuest, slug: AUTH.slug, isBoss: () => getPlayer() === 'Damien' && !isGuest(), refit: () => { try { fitSoon(); } catch (e) { /* pas encore prêt */ } }, onRename: () => heartbeat() });
   const myName = () => PROF.myName();
   const av = (uid, nom, cls) => `<span class="avw" data-vu="${uid}">${PROF.avatar(uid, nom, cls)}</span>`;
   const VOIX = createVoix({ db, me: () => (firebase.auth().currentUser || {}).uid, onState: () => { if (current && curId) VOIX.sync(current, curId); if (curId && tab === 'main') renderTable(); } });
