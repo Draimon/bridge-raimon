@@ -603,7 +603,7 @@ function createSalon(env) {
   function fitPlay() {
     const a = app; a.style.zoom = ''; a.style.height = ''; a.style.paddingBottom = '';
     if (!document.body.classList.contains('inplay')) { const pz = pageZoom(); if (pz > 1) a.style.zoom = pz; return; }
-    if ((!DESKQ || !DESKQ.matches) && (+document.body.dataset.uiscale || 1) === 1) return;
+    const desk = !!(DESKQ && DESKQ.matches) || (+document.body.dataset.uiscale || 1) !== 1;   // téléphone : on ne fait que rétrécir si ça déborde
     const over = () => {
       const tb = document.querySelector('.tabbar'), r = tb && tb.getBoundingClientRect();
       const limit = r && r.height && getComputedStyle(tb).display !== 'none' ? r.top : innerHeight;
@@ -612,7 +612,7 @@ function createSalon(env) {
     };
     // grand écran : on agrandit tout (cartes comprises), la mise en page est prévue pour ~760 px de haut
     const f = +document.body.dataset.uiscale || 1;
-    let z = Math.max(1, Math.min(1.7 * f, Math.max(1, innerHeight / 760) * f, innerWidth / (document.body.classList.contains('land') ? 1000 : 620)));
+    let z = !desk ? 1 : Math.max(1, Math.min(1.7 * f, Math.max(1, innerHeight / 760) * f, innerWidth / (document.body.classList.contains('land') ? 1000 : 620)));
     if (z > 1.02) { a.style.zoom = z; a.style.height = (innerHeight / z) + 'px'; } else z = 1;
     let o = over(); if (o.over <= 0) return;
     const pb = parseFloat(getComputedStyle(a).paddingBottom) || 0;
