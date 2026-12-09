@@ -5,7 +5,7 @@ const NEWS = [
   {
     id: '2026-12-09-agrandir', date: '09/12/2026', pour: 'tous',
     titre: '🔎 Un bouton « Agrandir » à la table',
-    texte: `<ul><li><b>🔎 Agrandir</b> (en bas à gauche de la table) ouvre directement les réglages d’affichage : taille de la table, <b>grosses cartes</b>, et <b>4 couleurs</b> (♣ vert, ♦ orange) pour ne plus confondre ♣ et ♠.</li>
+    texte: `<ul><li><b>🔎 Agrandir</b> (en bas à gauche de la table) ouvre directement les réglages d’affichage : taille de la table, <b>grosses cartes</b>, et <b>4 couleurs</b> (♣ vert, ♦ orange) pour ne plus confondre ♣ et ♠ — <b>activées d’office sur ordinateur</b> (décochable).</li>
       <li><b>Enchères au centre</b> : sur ordinateur, les enchères s’affichent maintenant en tableau au centre, au-dessus de la boîte d’enchères, comme sur une vraie table (réglable dans « Agrandir »).</li>
       <li>Sur ordinateur, <b>les cartes du mort</b> sont plus grandes.</li></ul>
       <p>Merci Martine pour les idées !</p>`,

@@ -39,7 +39,8 @@ function createProfil(h) {
   // ── Affichage (par appareil)
   const SKEY = 'raimon-affichage';
   const isDesk = () => !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
-  function settings() { try { return { scale: 1, big: false, c4: false, enc: 'auto', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: 1, big: false, c4: false, enc: 'auto' }; } }
+  // 4 couleurs : par défaut sur ordinateur (09/12/2026), chacun peut le décocher
+  function settings() { try { return { scale: 1, big: false, c4: isDesk(), enc: 'auto', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: 1, big: false, c4: isDesk(), enc: 'auto' }; } }
   const encTab = s => (s.enc === 'auto' ? isDesk() : s.enc === 'on');
   function applySettings() {
     const s = settings(), b = document.body;
