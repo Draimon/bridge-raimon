@@ -38,10 +38,12 @@ function createProfil(h) {
 
   // ── Affichage (par appareil)
   const SKEY = 'raimon-affichage';
-  function settings() { try { return { scale: 1, big: false, c4: false, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: 1, big: false, c4: false }; } }
+  const isDesk = () => !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  function settings() { try { return { scale: 1, big: false, c4: false, enc: 'auto', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: 1, big: false, c4: false, enc: 'auto' }; } }
+  const encTab = s => (s.enc === 'auto' ? isDesk() : s.enc === 'on');
   function applySettings() {
     const s = settings(), b = document.body;
-    b.classList.toggle('bigc', !!s.big); b.classList.toggle('c4', !!s.c4);
+    b.classList.toggle('bigc', !!s.big); b.classList.toggle('c4', !!s.c4); b.classList.toggle('enctab', encTab(s));
     b.dataset.uiscale = String(s.scale || 1);
     if (h.refit) h.refit();
   }
@@ -106,6 +108,7 @@ function createProfil(h) {
         <p class="muted" style="font-size:12px;margin:0 0 8px">Agrandit les cartes, la boîte d’enchères et les noms. La main reste toujours visible : si l’écran est trop petit, la table s’arrête à la taille qui tient.</p>
         <label class="pset chk"><input type="checkbox" data-big ${s.big ? 'checked' : ''}><span><b>Grosses cartes</b> : chiffres et couleurs des cartes et des enchères en très gros</span></label>
         <label class="pset chk"><input type="checkbox" data-c4 ${s.c4 ? 'checked' : ''}><span><b>4 couleurs</b> : ♦ orange et ♣ vert, pour ne plus les confondre avec ♥ et ♠</span></label>
+        <label class="pset chk"><input type="checkbox" data-enc ${encTab(s) ? 'checked' : ''}><span><b>Enchères au centre</b>, en tableau au-dessus de la boîte d’enchères (comme sur une vraie table), au lieu des cartons près de chaque joueur</span></label>
         <div class="pdemo">${['♠', '♥', '♦', '♣'].map((x, i) => (typeof cardHtml === 'function' ? cardHtml(i, ['A', 'R', 'D', 'V'][i], 'md') : '')).join('')}</div></div>
 
       ${h.isBoss && h.isBoss() ? `<div class="card" id="pnew"><h3>➕ Créer un joueur</h3>
@@ -141,6 +144,7 @@ function createProfil(h) {
     $('[data-scale]').addEventListener('change', e => setSetting('scale', +e.target.value));
     $('[data-big]').addEventListener('change', e => setSetting('big', e.target.checked));
     $('[data-c4]').addEventListener('change', e => setSetting('c4', e.target.checked));
+    $('[data-enc]').addEventListener('change', e => setSetting('enc', e.target.checked ? 'on' : 'off'));
     const ib = $('[data-install]'); if (ib) ib.addEventListener('click', async () => {
       const ev = window.__bip; if (!ev) return;
       ev.prompt(); let r = null; try { r = await ev.userChoice; } catch (e) { r = null; }

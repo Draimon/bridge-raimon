@@ -7,7 +7,7 @@ function createSalon(env) {
   'use strict';
   const { app, topbar, on, fmt, esc, bidCard, home, getPlayer, isGuest } = env;
   const db = firebase.firestore();
-  const PROF = createProfil({ db, me: () => (firebase.auth().currentUser || {}).uid, esc, getPlayer, isGuest, reserved: AUTH.reserved, isFamilyName: AUTH.isFamily, changePassword: AUTH.changePassword, errorText: AUTH.errorText, createGuest: AUTH.createGuest, slug: AUTH.slug, isBoss: () => getPlayer() === 'Damien' && !isGuest(), refit: () => { try { fitSoon(); } catch (e) { /* pas encore prêt */ } }, onRename: () => heartbeat() });
+  const PROF = createProfil({ db, me: () => (firebase.auth().currentUser || {}).uid, esc, getPlayer, isGuest, reserved: AUTH.reserved, isFamilyName: AUTH.isFamily, changePassword: AUTH.changePassword, errorText: AUTH.errorText, createGuest: AUTH.createGuest, slug: AUTH.slug, isBoss: () => getPlayer() === 'Damien' && !isGuest(), refit: () => { try { if (curId && tab === 'main') renderTable(); else fitSoon(); } catch (e) { /* pas encore prêt */ } }, onRename: () => heartbeat() });
   const myName = () => PROF.myName();
   const av = (uid, nom, cls) => `<span class="avw" data-vu="${uid}">${PROF.avatar(uid, nom, cls)}</span>`;
   const VOIX = createVoix({ db, me: () => (firebase.auth().currentUser || {}).uid, onState: () => { if (current && curId) VOIX.sync(current, curId); if (curId && tab === 'main') renderTable(); } });
@@ -697,6 +697,7 @@ function createSalon(env) {
     app.innerHTML = topbar(t.n ? t.n : esc(t.nom), 'Salon', head + (t.etat === 'jeu' || t.etat === 'encheres' ? '' : meBtn())) + body + pop + spop + seatsPop + voxHtml(t, my)
       + (isMaster(t) && (t.etat === 'jeu' || t.etat === 'encheres') ? '<button class="seatsbtn" data-act="showseats">👥 Places</button>' : '')
       + (!isGuest() ? '<button class="seatsbtn sysfab" data-sys>📖 Système</button>' : '')
+      + '<button class="seatsbtn affab" data-act="affichage">🔎 Agrandir</button>'
       + ((t.etat === 'jeu' || t.etat === 'encheres') ? SEATS.filter(k => !t.sieges[k]).map(k => `<div class="notice">Place ${NAMES[k]} libre. ${!my ? `<button class="btn primary center sm" data-sit="${k}">M’asseoir en ${NAMES[k]}</button>` : ''}${isMaster(t) ? `<button class="btn center sm" data-robot="${k}:${(t.sieges[partner(k)] && t.sieges[partner(k)].sys) || 'sef'}">🤖 Mettre un robot</button>` : ''}</div>`).join('') : '')
       + (isMaster(t) && stuckSeat(t) ? `<div class="notice">${esc(t.sieges[stuckSeat(t)].nom)} (${NAMES[stuckSeat(t)]}) ne répond plus. <button class="btn primary center sm" data-act="replacebot" data-seat="${stuckSeat(t)}">🤖 Le remplacer par un robot</button></div>` : '')
       + undoHtml(t, my)
@@ -717,6 +718,7 @@ function createSalon(env) {
     app.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => { if (b.dataset.human && !confirm('Sortir ce joueur de la table ?')) return; freeSeat(b.dataset.free); }));
     on('deal', () => { clearTimeout(autoTimer); nextDeal(); });
     on('profil', () => PROF.open());
+    on('affichage', () => PROF.open('paff'));
     on('voxon', async () => { try { await VOIX.join(curId); } catch (e) { ui.msg = '🎙️ Vocal impossible : ' + e.message + (e.message === 'micro refusé' ? ' (autorise le micro dans les réglages du navigateur).' : '.'); renderTable(); } });
     on('voxmute', () => { VOIX.setMute(!VOIX.state().muted); renderTable(); });
     on('voxoff', () => { VOIX.leave(); renderTable(); });
@@ -901,7 +903,7 @@ function createSalon(env) {
     const hand = my ? parseHand(deal[my]) : null;
     return `<div class="frame bidframe sframe">
         ${plateB(t, deal, P.top, 'top', A.turn)}${plateB(t, deal, P.left, 'left', A.turn)}${plateB(t, deal, P.right, 'right', A.turn)}${plateB(t, deal, P.bottom, 'bottom', A.turn)}
-        ${stacksHtml(t, deal, P)}
+        ${document.body.classList.contains('enctab') ? (t.bids.length ? `<div class="auccenter">${auctionTable(t, deal)}</div>` : '') : stacksHtml(t, deal, P)}
         <div class="bidcenter" id="fb">${myTurn ? gridHtml(A) : waitGrid(A, t)}</div>
         <div class="vulnote">${vul}</div>
       </div>
