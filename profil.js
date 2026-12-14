@@ -40,7 +40,7 @@ function createProfil(h) {
   const SKEY = 'raimon-affichage';
   const isDesk = () => !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
   // 4 couleurs : par défaut sur ordinateur (09/12/2026), chacun peut le décocher
-  function settings() { try { return { scale: 1, big: false, c4: isDesk(), enc: 'auto', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: 1, big: false, c4: isDesk(), enc: 'auto' }; } }
+  function settings() { try { return { scale: isDesk() ? 1.5 : 1, big: false, c4: isDesk(), enc: 'auto', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (e) { return { scale: isDesk() ? 1.5 : 1, big: false, c4: isDesk(), enc: 'auto' }; } }
   const encTab = s => (s.enc === 'auto' ? isDesk() : s.enc === 'on');
   function applySettings() {
     const s = settings(), b = document.body;
@@ -106,7 +106,7 @@ function createProfil(h) {
 
       <div class="card" id="paff"><h3>🔎 Affichage <small class="muted">(sur cet appareil)</small></h3>
         <label class="pset"><span>Taille de la table <b data-scalev>${Math.round((s.scale || 1) * 100)} %</b></span><input type="range" min="1" max="2" step="0.1" value="${s.scale || 1}" data-scale></label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">Agrandit les cartes, la boîte d’enchères et les noms. La main reste toujours visible : si l’écran est trop petit, la table s’arrête à la taille qui tient.</p>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">Agrandit le tapis (enchères, plis, mort, joueurs) et ta main. À 200 %, le tapis prend toute la place disponible à l’écran ; la main reste toujours visible.</p>
         <label class="pset chk"><input type="checkbox" data-big ${s.big ? 'checked' : ''}><span><b>Grosses cartes</b> : chiffres et couleurs des cartes et des enchères en très gros</span></label>
         <label class="pset chk"><input type="checkbox" data-c4 ${s.c4 ? 'checked' : ''}><span><b>4 couleurs</b> : ♦ orange et ♣ vert, pour ne plus les confondre avec ♥ et ♠</span></label>
         <label class="pset chk"><input type="checkbox" data-enc ${encTab(s) ? 'checked' : ''}><span><b>Enchères au centre</b>, en tableau au-dessus de la boîte d’enchères (comme sur une vraie table), au lieu des cartons près de chaque joueur</span></label>

@@ -3,6 +3,12 @@
 // pour : 'tous' (famille et invités), 'famille' (Michèle, Damien, Hélène) ou 'invites'.
 const NEWS = [
   {
+    id: '2026-12-14-grand-tapis', date: '14/12/2026', pour: 'tous',
+    titre: '🔎 Sur ordinateur : un tapis bien plus grand',
+    texte: `<p>Sur ordinateur, le tapis (enchères, plis, mort, joueurs) et votre main <b>s’agrandissent pour occuper l’écran</b>. Le curseur « Taille de la table » de <b>🔎 Agrandir</b> fonctionne enfin : à 150 % et plus, le tapis prend toute la place disponible.</p>
+      <p>Et la pastille <b>👤 Mon compte</b> reste en haut à droite pendant la donne.</p>`,
+  },
+  {
     id: '2026-12-09-agrandir', date: '09/12/2026', pour: 'tous',
     titre: '🔎 Un bouton « Agrandir » à la table',
     texte: `<ul><li><b>🔎 Agrandir</b> (en bas à gauche de la table) ouvre directement les réglages d’affichage : taille de la table, <b>grosses cartes</b>, et <b>4 couleurs</b> (♣ vert, ♦ orange) pour ne plus confondre ♣ et ♠ — <b>activées d’office sur ordinateur</b> (décochable).</li>

@@ -601,25 +601,41 @@ function createSalon(env) {
   const DESKQ = typeof matchMedia !== 'undefined' ? matchMedia('(hover: hover) and (pointer: fine)') : null;
   if (DESKQ && DESKQ.matches) document.body.classList.add('desk');
   function fitPlay() {
-    const a = app; a.style.zoom = ''; a.style.height = ''; a.style.paddingBottom = '';
+    const a = app, frame = a.querySelector(':scope > .frame'), hand = a.querySelector(':scope > .handwrap, :scope > .arc');
+    a.style.zoom = ''; a.style.height = ''; a.style.paddingBottom = ''; a.style.maxWidth = '';
+    if (frame) { frame.style.zoom = ''; frame.style.flex = ''; frame.style.minHeight = ''; } if (hand) hand.style.zoom = '';
     if (!document.body.classList.contains('inplay')) { const pz = pageZoom(); if (pz > 1) a.style.zoom = pz; return; }
-    const desk = !!(DESKQ && DESKQ.matches) || (+document.body.dataset.uiscale || 1) !== 1;   // téléphone : on ne fait que rétrécir si ça déborde
-    const over = () => {
-      const tb = document.querySelector('.tabbar'), r = tb && tb.getBoundingClientRect();
-      const limit = r && r.height && getComputedStyle(tb).display !== 'none' ? r.top : innerHeight;
-      const cards = [...a.querySelectorAll('.pcard')].map(c => c.getBoundingClientRect().bottom);
-      return { over: Math.max(0, ...cards) - limit + 4, limit };
-    };
-    // grand écran : on agrandit tout (cartes comprises), la mise en page est prévue pour ~760 px de haut
     const f = +document.body.dataset.uiscale || 1;
-    let z = !desk ? 1 : Math.max(1, Math.min(1.7 * f, Math.max(1, innerHeight / 760) * f, innerWidth / (document.body.classList.contains('land') ? 1000 : 620)));
-    if (z > 1.02) { a.style.zoom = z; a.style.height = (innerHeight / z) + 'px'; } else z = 1;
-    let o = over(); if (o.over <= 0) return;
+    const desk = !!(DESKQ && DESKQ.matches) || f !== 1;
+    if (desk) a.style.zoom = '1';                                       // neutralise l'ancien zoom fixe (130 %/150 %) des grands écrans : c'est fitPlay qui décide
+    const limitOf = () => { const tb = document.querySelector('.tabbar'), r = tb && tb.getBoundingClientRect(); return r && r.height && getComputedStyle(tb).display !== 'none' ? r.top : innerHeight; };
+    const cardsBottom = () => Math.max(0, ...[...a.querySelectorAll('.pcard')].map(c => c.getBoundingClientRect().bottom));
+    // ── Ordinateur : on agrandit LE TAPIS (enchères, plis, mort, joueurs) et la main, en prenant la largeur de l'écran.
+    //    Le curseur « Taille de la table » va de la taille normale (100 %) au plus grand qui tient dans la fenêtre (200 %).
+    if (desk && frame && hand && !document.body.classList.contains('land')) {
+      a.style.height = innerHeight + 'px';                               // la vraie hauteur de la fenêtre
+      frame.style.flex = '0 0 auto'; frame.style.minHeight = '0';         // le tapis prend la taille de son contenu zoomé
+      const ow = () => frame.scrollWidth - frame.clientWidth, oh = () => frame.scrollHeight - frame.clientHeight;
+      const ow1 = ow(), oh1 = oh();
+      { frame.style.zoom = 0.6; const ex = cardsBottom() - (limitOf() - 6); if (ex > 0) a.style.paddingBottom = ((parseFloat(getComputedStyle(a).paddingBottom) || 0) + ex) + 'px'; }   // les cartes de l'éventail dépassent un peu sous la main : on remonte la main d'autant
+      const hk = k => (k <= 1 ? 1 : Math.min(1.9, 1 + (k - 1) * 0.6));
+      const fits = k => { a.style.maxWidth = Math.max(560, Math.min(innerWidth - 24, Math.round(592 * k))) + 'px'; frame.style.zoom = k; hand.style.zoom = hk(k); return cardsBottom() <= limitOf() - 4 && ow() <= ow1 + 2 && oh() <= oh1 + 2; };
+      if (fits(0.6)) {
+        let lo = 0.6, hi = 3;
+        for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+        const k = lo <= 1 ? lo : 1 + (lo - 1) * Math.min(1, Math.max(0, f - 1) + 0.5);    // 100 % = à mi-chemin, 150 % et plus = le plus grand possible
+        fits(k); return;
+      }
+      frame.style.zoom = ''; frame.style.flex = ''; frame.style.minHeight = ''; hand.style.zoom = ''; a.style.maxWidth = ''; a.style.height = '';   // la fenêtre est trop petite : on rétrécit tout (ci-dessous)
+    }
+    // ── Téléphone (ou fenêtre trop petite) : on ne fait que rétrécir l'ensemble si la main déborde sous les onglets
+    let z = 1;
+    let over = cardsBottom() - limitOf() + 4; if (over <= 0) return;
     const pb = parseFloat(getComputedStyle(a).paddingBottom) || 0;
-    a.style.paddingBottom = (pb + o.over / z) + 'px';           // 1) la table (extensible) cède de la place
-    for (let i = 0; i < 4; i++) {                                // 2) sinon on rétrécit le tout
-      o = over(); if (o.over <= 0) break;
-      z = Math.max(0.5, z * o.limit / (o.limit + o.over));
+    a.style.paddingBottom = (pb + over) + 'px';                         // 1) la table (extensible) cède de la place
+    for (let i = 0; i < 4; i++) {                                         // 2) sinon on rétrécit le tout
+      over = cardsBottom() - limitOf() + 4; if (over <= 0) break;
+      const lim = limitOf(); z = Math.max(0.5, z * lim / (lim + over));
       a.style.zoom = z; a.style.height = (innerHeight / z) + 'px';
     }
   }
@@ -694,7 +710,7 @@ function createSalon(env) {
       <p class="muted" style="font-size:13px;margin:4px 0">Donneur : ${NAMES[deal.d]} · ${{ none: 'personne vulnérable', NS: 'vulnérables N/S', EO: 'vulnérables E/O', all: 'tous vulnérables' }[deal.v || 'none']}</p>
       <div id="notebox"></div>${hist.length ? '<button class="btn center" data-act="showscores">📊 Scores de la table et des autres tables</button>' : ''}
       <button class="btn primary center" data-act="hideauction">Fermer</button></div></div>` : '';
-    app.innerHTML = topbar(t.n ? t.n : esc(t.nom), 'Salon', head + (t.etat === 'jeu' || t.etat === 'encheres' ? '' : meBtn())) + body + pop + spop + seatsPop + voxHtml(t, my)
+    app.innerHTML = topbar(t.n ? t.n : esc(t.nom), 'Salon', head + meBtn()) + body + pop + spop + seatsPop + voxHtml(t, my)
       + (isMaster(t) && (t.etat === 'jeu' || t.etat === 'encheres') ? '<button class="seatsbtn" data-act="showseats">👥 Places</button>' : '')
       + (!isGuest() ? '<button class="seatsbtn sysfab" data-sys>📖 Système</button>' : '')
       + '<button class="seatsbtn affab" data-act="affichage">🔎 Agrandir</button>'
