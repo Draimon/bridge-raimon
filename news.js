@@ -3,6 +3,14 @@
 // pour : 'tous' (famille et invités), 'famille' (Michèle, Damien, Hélène) ou 'invites'.
 const NEWS = [
   {
+    id: '2026-12-14-portable', date: '14/12/2026', pour: 'tous',
+    titre: '💻 Sur ordinateur portable : la table en 3 colonnes, et vraiment plus grande',
+    texte: `<p>Sur un écran large (ordinateur portable), la table se range comme sur BBO : <b>le chat et les enchères à gauche</b>, <b>le tapis et votre main au centre</b>, <b>la boîte d’enchères à droite</b>. Le tapis, les cartes et le mort sont plus grands.</p>
+      <p>Le curseur « Taille de la table » de <b>🔎 Agrandir</b> agrandit maintenant <b>toute la table</b>, de 100 % (taille normale) à 200 % (le plus grand possible).</p>
+      <p>Encore plus grand : le bouton <b>⛶ Plein écran</b> (dans 🔎 Agrandir) donne toute la hauteur de l’écran à la table. Touche <b>Échap</b> pour en sortir.</p>
+      <p>Pour charger la nouvelle version : <b>Ctrl + R</b> (ou Ctrl + F5).</p>`,
+  },
+  {
     id: '2026-12-14-grand-tapis', date: '14/12/2026', pour: 'tous',
     titre: '🔎 Sur ordinateur : un tapis bien plus grand',
     texte: `<p>Sur ordinateur, le tapis (enchères, plis, mort, joueurs) et votre main <b>s’agrandissent pour occuper l’écran</b>. Le curseur « Taille de la table » de <b>🔎 Agrandir</b> fonctionne enfin : à 150 % et plus, le tapis prend toute la place disponible.</p>

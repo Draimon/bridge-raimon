@@ -600,6 +600,8 @@ function createSalon(env) {
   // pour que la main reste entièrement visible au-dessus des onglets. Les téléphones gardent leur mise en page.
   const DESKQ = typeof matchMedia !== 'undefined' ? matchMedia('(hover: hover) and (pointer: fine)') : null;
   if (DESKQ && DESKQ.matches) document.body.classList.add('desk');
+  // Ordinateur à écran large et peu haut (portable) : même disposition en 3 colonnes, la hauteur manque mais pas la largeur
+  const deskWide = () => !!(DESKQ && DESKQ.matches) && innerWidth >= 1000 && innerWidth >= 1.4 * innerHeight;
   function fitPlay() {
     const a = app, frame = a.querySelector(':scope > .frame'), hand = a.querySelector(':scope > .handwrap, :scope > .arc');
     a.style.zoom = ''; a.style.height = ''; a.style.paddingBottom = ''; a.style.maxWidth = '';
@@ -607,7 +609,23 @@ function createSalon(env) {
     if (!document.body.classList.contains('inplay')) { const pz = pageZoom(); if (pz > 1) a.style.zoom = pz; return; }
     const f = +document.body.dataset.uiscale || 1;
     const desk = !!(DESKQ && DESKQ.matches) || f !== 1;
-    if (desk) a.style.zoom = '1';                                       // neutralise l'ancien zoom fixe (130 %/150 %) des grands écrans : c'est fitPlay qui décide
+    if (desk) a.style.zoom = '1';
+    // ── Portable / écran large en 3 colonnes : on agrandit TOUTE la table (chat, tapis, joueurs, main, boîte d'enchères, mort).
+    //    Curseur « Taille de la table » : 100 % = taille normale, 200 % = le plus grand qui tient (les 3 colonnes restent lisibles).
+    if (desk && document.body.classList.contains('land')) {
+      const zmax = Math.max(1, Math.min(innerWidth / 960, innerHeight / 540));
+      const g = Math.min(1, Math.max(0, (f - 1) * 1.6));
+      const m = a.querySelector('.landmain'), fr = m && m.querySelector(':scope > .frame');
+      const over = () => (m ? m.scrollHeight - m.clientHeight : 0);
+      const set = z => { a.style.zoom = z; a.style.height = (innerHeight / z) + 'px'; };
+      set(1);
+      const hw = m && m.querySelector(':scope > .arc, :scope > .handwrap'); if (hw) { hw.style.marginBottom = ''; const ex = over(); if (ex > 0) hw.style.marginBottom = ex + 'px'; }   // l'éventail dépasse un peu en bas : on remonte la main
+      const over1 = over();
+      const fitsZ = z => { set(z); return !m || (over() <= over1 + 2 && (!fr || fr.clientHeight >= 375)); };   // rien ne déborde de plus qu'à 100 %, et le tapis garde assez de hauteur pour les 4 joueurs
+      let lo = 1, hi = zmax;                                              // le plus grand zoom qui tient…
+      if (hi > 1 && fitsZ(hi)) lo = hi; else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fitsZ(mid)) lo = mid; else hi = mid; }
+      fitsZ(1 + (lo - 1) * g); return;                                     // …atteint à 200 %, 150 % ≈ les 4/5
+    }                                       // neutralise l'ancien zoom fixe (130 %/150 %) des grands écrans : c'est fitPlay qui décide
     const limitOf = () => { const tb = document.querySelector('.tabbar'), r = tb && tb.getBoundingClientRect(); return r && r.height && getComputedStyle(tb).display !== 'none' ? r.top : innerHeight; };
     const cardsBottom = () => Math.max(0, ...[...a.querySelectorAll('.pcard')].map(c => c.getBoundingClientRect().bottom));
     // ── Ordinateur : on agrandit LE TAPIS (enchères, plis, mort, joueurs) et la main, en prenant la largeur de l'écran.
@@ -645,7 +663,7 @@ function createSalon(env) {
   let fitRaf = 0;
   PROF.setOnChange(() => { if (tab === 'main') { if (curId) renderTable(); else renderSalon(); } else if (tab === 'chat') chatView(); });
   const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitPlay); };
-  if (typeof addEventListener !== 'undefined') addEventListener('resize', () => { if (curId && tab === 'main') fitSoon(); });
+  if (typeof addEventListener !== 'undefined') addEventListener('resize', () => { if (!curId || tab !== 'main') return; if (DESKQ && DESKQ.matches && current && (current.etat === 'encheres' || current.etat === 'jeu') && deskWide() !== document.body.classList.contains('land')) renderTable(); else fitSoon(); });   // ordinateur : on passe en 3 colonnes (ou on en sort) quand la fenêtre change de forme
   if (LANDQ) { const onTurn = () => { if (curId && tab === 'main') renderTable(); }; if (LANDQ.addEventListener) LANDQ.addEventListener('change', onTurn); else if (LANDQ.addListener) LANDQ.addListener(onTurn); }
   function landLayout(t, deal, my) {
     const kids = [...app.children], head = app.querySelector('header.top');
@@ -719,7 +737,7 @@ function createSalon(env) {
       + undoHtml(t, my)
       + (ui.msg ? `<div class="notice">${ui.msg}</div>` : '') + tabBar();
     ui.msg = '';
-    const land = !!(LANDQ && LANDQ.matches) && (t.etat === 'encheres' || t.etat === 'jeu') && !!deal;
+    const land = (!!(LANDQ && LANDQ.matches) || deskWide()) && (t.etat === 'encheres' || t.etat === 'jeu') && !!deal;
     document.body.classList.toggle('land', land);
     if (land) landLayout(t, deal, my);
     fitSoon();

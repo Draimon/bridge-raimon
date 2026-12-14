@@ -107,6 +107,7 @@ function createProfil(h) {
       <div class="card" id="paff"><h3>🔎 Affichage <small class="muted">(sur cet appareil)</small></h3>
         <label class="pset"><span>Taille de la table <b data-scalev>${Math.round((s.scale || 1) * 100)} %</b></span><input type="range" min="1" max="2" step="0.1" value="${s.scale || 1}" data-scale></label>
         <p class="muted" style="font-size:12px;margin:0 0 8px">Agrandit le tapis (enchères, plis, mort, joueurs) et ta main. À 200 %, le tapis prend toute la place disponible à l’écran ; la main reste toujours visible.</p>
+        ${document.fullscreenEnabled && isDesk() ? `<button class="btn center" data-fs>${document.fullscreenElement ? '↙️ Quitter le plein écran' : '⛶ Plein écran : la table gagne toute la hauteur'}</button><p class="muted" style="font-size:12px;margin:2px 0 8px;text-align:center">Pour sortir du plein écran : touche Échap.</p>` : ''}
         <label class="pset chk"><input type="checkbox" data-big ${s.big ? 'checked' : ''}><span><b>Grosses cartes</b> : chiffres et couleurs des cartes et des enchères en très gros</span></label>
         <label class="pset chk"><input type="checkbox" data-c4 ${s.c4 ? 'checked' : ''}><span><b>4 couleurs</b> : ♦ orange et ♣ vert, pour ne plus les confondre avec ♥ et ♠</span></label>
         <label class="pset chk"><input type="checkbox" data-enc ${encTab(s) ? 'checked' : ''}><span><b>Enchères au centre</b>, en tableau au-dessus de la boîte d’enchères (comme sur une vraie table), au lieu des cartons près de chaque joueur</span></label>
@@ -143,6 +144,7 @@ function createProfil(h) {
     });
     $('[data-scale]').addEventListener('input', e => { $('[data-scalev]').textContent = Math.round(e.target.value * 100) + ' %'; });
     $('[data-scale]').addEventListener('change', e => setSetting('scale', +e.target.value));
+    const fsb = $('[data-fs]'); if (fsb) fsb.addEventListener('click', () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); Promise.resolve(p).catch(() => {}).then(() => close()); });
     $('[data-big]').addEventListener('change', e => setSetting('big', e.target.checked));
     $('[data-c4]').addEventListener('change', e => setSetting('c4', e.target.checked));
     $('[data-enc]').addEventListener('change', e => setSetting('enc', e.target.checked ? 'on' : 'off'));
