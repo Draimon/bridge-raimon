@@ -624,6 +624,7 @@ function createSalon(env) {
       const fitsZ = z => { set(z); return !m || (over() <= over1 + 2 && (!fr || fr.clientHeight >= 375)); };   // rien ne déborde de plus qu'à 100 %, et le tapis garde assez de hauteur pour les 4 joueurs
       let lo = 1, hi = zmax;                                              // le plus grand zoom qui tient…
       if (hi > 1 && fitsZ(hi)) lo = hi; else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fitsZ(mid)) lo = mid; else hi = mid; }
+      window.__tableMax = lo;                                              // (le panneau Agrandir le dit si l'écran est trop petit pour grandir)
       fitsZ(1 + (lo - 1) * g); return;                                     // …atteint à 200 %, 150 % ≈ les 4/5
     }                                       // neutralise l'ancien zoom fixe (130 %/150 %) des grands écrans : c'est fitPlay qui décide
     const limitOf = () => { const tb = document.querySelector('.tabbar'), r = tb && tb.getBoundingClientRect(); return r && r.height && getComputedStyle(tb).display !== 'none' ? r.top : innerHeight; };
@@ -663,6 +664,7 @@ function createSalon(env) {
   let fitRaf = 0;
   PROF.setOnChange(() => { if (tab === 'main') { if (curId) renderTable(); else renderSalon(); } else if (tab === 'chat') chatView(); });
   const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitPlay); };
+  if (typeof document !== 'undefined') document.addEventListener('fullscreenchange', () => { if (curId && tab === 'main') renderTable(); });   // le bouton ⛶ change : Plein écran / Quitter le plein écran
   if (typeof addEventListener !== 'undefined') addEventListener('resize', () => { if (!curId || tab !== 'main') return; if (DESKQ && DESKQ.matches && current && (current.etat === 'encheres' || current.etat === 'jeu') && deskWide() !== document.body.classList.contains('land')) renderTable(); else fitSoon(); });   // ordinateur : on passe en 3 colonnes (ou on en sort) quand la fenêtre change de forme
   if (LANDQ) { const onTurn = () => { if (curId && tab === 'main') renderTable(); }; if (LANDQ.addEventListener) LANDQ.addEventListener('change', onTurn); else if (LANDQ.addListener) LANDQ.addListener(onTurn); }
   function landLayout(t, deal, my) {
@@ -732,6 +734,7 @@ function createSalon(env) {
       + (isMaster(t) && (t.etat === 'jeu' || t.etat === 'encheres') ? '<button class="seatsbtn" data-act="showseats">👥 Places</button>' : '')
       + (!isGuest() ? '<button class="seatsbtn sysfab" data-sys>📖 Système</button>' : '')
       + '<button class="seatsbtn affab" data-act="affichage">🔎 Agrandir</button>'
+      + (deskWide() && document.fullscreenEnabled ? '<button class="seatsbtn fsfab" data-act="pleinecran">' + (document.fullscreenElement ? '↙️ Quitter le plein écran' : '⛶ Plein écran') + '</button>' : '')
       + ((t.etat === 'jeu' || t.etat === 'encheres') ? SEATS.filter(k => !t.sieges[k]).map(k => `<div class="notice">Place ${NAMES[k]} libre. ${!my ? `<button class="btn primary center sm" data-sit="${k}">M’asseoir en ${NAMES[k]}</button>` : ''}${isMaster(t) ? `<button class="btn center sm" data-robot="${k}:${(t.sieges[partner(k)] && t.sieges[partner(k)].sys) || 'sef'}">🤖 Mettre un robot</button>` : ''}</div>`).join('') : '')
       + (isMaster(t) && stuckSeat(t) ? `<div class="notice">${esc(t.sieges[stuckSeat(t)].nom)} (${NAMES[stuckSeat(t)]}) ne répond plus. <button class="btn primary center sm" data-act="replacebot" data-seat="${stuckSeat(t)}">🤖 Le remplacer par un robot</button></div>` : '')
       + undoHtml(t, my)
@@ -753,6 +756,7 @@ function createSalon(env) {
     on('deal', () => { clearTimeout(autoTimer); nextDeal(); });
     on('profil', () => PROF.open());
     on('affichage', () => PROF.open('paff'));
+    on('pleinecran', () => { try { Promise.resolve(document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (e) { /* refusé */ } });
     on('voxon', async () => { try { await VOIX.join(curId); } catch (e) { ui.msg = '🎙️ Vocal impossible : ' + e.message + (e.message === 'micro refusé' ? ' (autorise le micro dans les réglages du navigateur).' : '.'); renderTable(); } });
     on('voxmute', () => { VOIX.setMute(!VOIX.state().muted); renderTable(); });
     on('voxoff', () => { VOIX.leave(); renderTable(); });

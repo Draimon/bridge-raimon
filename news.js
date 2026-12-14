@@ -7,7 +7,7 @@ const NEWS = [
     titre: '💻 Sur ordinateur portable : la table en 3 colonnes, et vraiment plus grande',
     texte: `<p>Sur un écran large (ordinateur portable), la table se range comme sur BBO : <b>le chat et les enchères à gauche</b>, <b>le tapis et votre main au centre</b>, <b>la boîte d’enchères à droite</b>. Le tapis, les cartes et le mort sont plus grands.</p>
       <p>Le curseur « Taille de la table » de <b>🔎 Agrandir</b> agrandit maintenant <b>toute la table</b>, de 100 % (taille normale) à 200 % (le plus grand possible).</p>
-      <p>Encore plus grand : le bouton <b>⛶ Plein écran</b> (dans 🔎 Agrandir) donne toute la hauteur de l’écran à la table. Touche <b>Échap</b> pour en sortir.</p>
+      <p>Sur un petit écran, la table peut déjà être à sa taille maximale : le bouton <b>⛶ Plein écran</b> (à droite de la table) lui donne alors toute la hauteur de l’écran. Pour revenir : <b>↙️ Quitter le plein écran</b>, ou la touche <b>Échap</b>.</p>
       <p>Pour charger la nouvelle version : <b>Ctrl + R</b> (ou Ctrl + F5).</p>`,
   },
   {
