@@ -699,7 +699,14 @@ function createSalon(env) {
     }
   }
   function renderTable() {
-    const t = current; if (!t || !curId || tab !== 'main') return;
+    let t = current; if (!t || !curId || tab !== 'main') return;
+    // Dernière carte jouée : on laisse le dernier pli 5 s sur le tapis avant l'écran de fin (sinon on ne voit pas qui l'a gagné)
+    if (t.etat === 'fin' && t.fin && (t.fin.plays || []).length === 52 && t.n) {
+      const key = curId + ':' + (t.historique || []).length;
+      if (ui.prevEtat === 'jeu' && ui.endKey !== key) { ui.endKey = key; ui.endUntil = Date.now() + 5000; setTimeout(() => { if (tab === 'main') renderTable(); }, 5100); }
+      if (ui.endKey === key && Date.now() < ui.endUntil) t = { ...t, etat: 'jeu', bids: t.fin.bids, plays: t.fin.plays };
+    }
+    ui.prevEtat = t.etat;
     document.body.classList.add('tablemode');
     document.body.classList.toggle('inplay', (t.etat === 'encheres' || t.etat === 'jeu') && tab === 'main');
     const my = mySeat(t), deal = t.n ? dealOf(t.n) : null;
@@ -1007,7 +1014,10 @@ function createSalon(env) {
     const declSide = sideOf(c.decl), need = 6 + c.l;
     const ctr = side => `${ps.tricks[side]}${side === declSide ? '/' + need : ''}`;
     const turnTxt = ps.done ? '' : iControl ? (ps.turn === handSeat ? (swapped ? 'À toi de jouer (déclarant)' : 'À toi de jouer') : 'À toi de jouer le mort') : 'Au tour de ' + NAMES[ps.turn] + (t.sieges[ctrlOf(ps.turn)] && t.sieges[ctrlOf(ps.turn)].robot ? ' (robot)' : '');
-    return `${topBlock}
+    // ordinateur en 3 colonnes : le pli précédent reste visible dans la colonne de droite (demande de Martine)
+    const lw = ps.last ? winnerOf(ps.last, ps.trump) : null;
+    const lastMini = ps.last ? `<div class="lastmini"><div class="lmtitle">Pli précédent · gagné par ${NAMES[lw.seat]}</div><div class="lmgrid">${['top', 'left', 'right', 'bottom'].map(k => { const x = ps.last.find(q => q.seat === P[k]); return `<div class="lm ${k}">${x ? cardHtml(x.s, RLAB[x.r], 'md ' + (lw.seat === x.seat ? 'win' : '')) : ''}</div>`; }).join('')}</div></div>` : '';
+    return `${topBlock}${lastMini}
       <div class="frame sframe">${[P.top, P.left, P.right, P.bottom].map(s => plateB(t, deal, s, pos[s], ps.turn, (ps.shown && s === ps.dummy && t.sieges[s] && t.sieges[s].uid !== me() ? ' <span class="hcp">' + hcpOf(deal[s]) + 'H</span>' : '') + (visible(s) ? '' : backsHtml(count(s))))).join('')}
         ${ps.shown && ps.dummy !== my && (pos[ps.dummy] === 'left' || pos[ps.dummy] === 'right') ? sideDummy(ps.hands[ps.dummy], pos[ps.dummy]) : ''}
         <div class="corner cl">NS<br><b>${ctr('NS')}</b></div><div class="corner cr">EO<br><b>${ctr('EO')}</b></div>

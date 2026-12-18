@@ -3,6 +3,13 @@
 // pour : 'tous' (famille et invités), 'famille' (Michèle, Damien, Hélène) ou 'invites'.
 const NEWS = [
   {
+    id: '2026-12-18-dernier-pli', date: '18/12/2026', pour: 'tous',
+    titre: '👁 Le dernier pli et le pli précédent',
+    texte: `<p><b>Dernière carte de la donne</b> : le dernier pli reste 5 secondes sur le tapis avant l’écran de fin, pour voir qui l’a gagné.</p>
+      <p><b>Sur ordinateur</b> : le <b>pli précédent</b> reste affiché en permanence dans la colonne de droite, avec la carte gagnante entourée.</p>
+      <p>Merci Martine pour les idées !</p>`,
+  },
+  {
     id: '2026-12-14-portable', date: '14/12/2026', pour: 'tous',
     titre: '💻 Sur ordinateur portable : la table en 3 colonnes, et vraiment plus grande',
     texte: `<p>Sur un écran large (ordinateur portable), la table se range comme sur BBO : <b>le chat et les enchères à gauche</b>, <b>le tapis et votre main au centre</b>, <b>la boîte d’enchères à droite</b>. Le tapis, les cartes et le mort sont plus grands.</p>

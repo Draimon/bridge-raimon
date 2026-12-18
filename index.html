@@ -500,6 +500,13 @@
   body.desk.land .landmain .trick, body.desk.land .landright .dummywrap { transform: none; }
   body.desk.land .landmain > .arc, body.desk.land .landmain > .handwrap { transform: none; }
   body.desk.land .auccenter { zoom: 1.4; }
+  /* pli précédent, colonne de droite (ordinateur en 3 colonnes seulement) */
+  .lastmini { display: none; }
+  body.desk.land .landright .lastmini { display: block; margin: 10px auto 4px; padding: 6px 8px 8px; max-width: 240px; background: rgba(0,0,0,.18); border-radius: 10px; }
+  .lmtitle { text-align: center; font-size: 13px; color: #e8f3ec; margin-bottom: 4px; }
+  .lmgrid { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: 46px 46px 46px; justify-content: center; }
+  .lm.top { grid-area: 1 / 2; } .lm.left { grid-area: 2 / 1; } .lm.right { grid-area: 2 / 3; } .lm.bottom { grid-area: 3 / 2; }
+  .lmgrid .pcard.md { width: 44px; height: 62px; } .lmgrid .pcard.md .big { display: none; }
   .seatsbtn.inland { position: static; display: inline-block; margin: 6px 4px 0; }
   /* ── Le prof (🎓 Mieux faire) */
   .parline { text-align: center; margin: 4px 0 8px; font-size: 15px; }
@@ -577,33 +584,33 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="questions.js?v=202612141503"></script>
-<script src="fiche.js?v=202612141503"></script>
-<script src="deals.js?v=202612141503"></script>
-<script src="deals-duo.js?v=202612141503"></script>
-<script src="dds.js?v=202612141503"></script>
-<script src="jeu.js?v=202612141503"></script>
-<script src="adeux.js?v=202612141503"></script>
+<script src="questions.js?v=202612182325"></script>
+<script src="fiche.js?v=202612182325"></script>
+<script src="deals.js?v=202612182325"></script>
+<script src="deals-duo.js?v=202612182325"></script>
+<script src="dds.js?v=202612182325"></script>
+<script src="jeu.js?v=202612182325"></script>
+<script src="adeux.js?v=202612182325"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="nosleep-media.js?v=202612141503"></script>
+<script src="nosleep-media.js?v=202612182325"></script>
 <script>addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; });</script>
-<script src="auth.js?v=202612141503"></script>
-<script src="ffb-01.js?v=202612141503"></script>
-<script src="ffb-02.js?v=202612141503"></script>
-<script src="robot.js?v=202612141503"></script>
-<script src="bidder.js?v=202612141503"></script>
-<script src="player.js?v=202612141503"></script>
+<script src="auth.js?v=202612182325"></script>
+<script src="ffb-01.js?v=202612182325"></script>
+<script src="ffb-02.js?v=202612182325"></script>
+<script src="robot.js?v=202612182325"></script>
+<script src="bidder.js?v=202612182325"></script>
+<script src="player.js?v=202612182325"></script>
 <script type="module">
   // Solveur double mort DDS (WebAssembly, vendor/bridge-dds, Apache-2.0) : les robots de défense simulent les mains cachées.
   import("./vendor/bridge-dds/dds-api.js?v=1").then(async ({ loadDds, Dds }) => { window.RaimonDDSW = new Dds(await loadDds()); }).catch(() => { /* pas de WebAssembly : règles classiques */ });
 </script>
-<script src="news.js?v=202612141503"></script>
-<script src="profil.js?v=202612141503"></script>
-<script src="voix.js?v=202612141503"></script>
-<script src="coach.js?v=202612141503"></script>
-<script src="salon.js?v=202612141503"></script>
+<script src="news.js?v=202612182325"></script>
+<script src="profil.js?v=202612182325"></script>
+<script src="voix.js?v=202612182325"></script>
+<script src="coach.js?v=202612182325"></script>
+<script src="salon.js?v=202612182325"></script>
 <script>
 (() => {
   'use strict';
